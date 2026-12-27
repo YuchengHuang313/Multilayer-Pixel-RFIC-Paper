@@ -2,11 +2,11 @@
 \label{sec:part_c}
 
 A primary advantage of embedding a differentiable nodal circuit inside the EM surrogate is that gradients propagate directly from active-circuit performance metrics back to the physical metal pixels surrounding a transistor.
-In Part~C, we address single-stage active-passive co-design: given a fixed foundry RF transistor with bias $(V_{\mathrm{GS}}, V_{\mathrm{DS}})$, optimize three free-form pixelated matching and degeneration layouts—Gate ($G$), Drain ($D$), and Source ($S$)—without assuming hand-crafted spiral inductors, transmission-line stubs, or fixed matching topologies.
+In Part~C, we address single-stage active-passive co-design: given a fixed foundry RF transistor with bias $(V_{\mathrm{GS}}, V_{\mathrm{DS}})$, optimize three free-form pixelated matching and degeneration layouts---Gate ($G$), Drain ($D$), and Source ($S$)---without assuming hand-crafted spiral inductors, transmission-line stubs, or fixed matching topologies.
 
 \subsubsection{One-Time Transistor Characterization and Differentiable Cascade}
 Because the active device geometry and DC operating point are fixed during passive layout synthesis, we run a single broadband Spectre small-signal and noise analysis of the foundry MOSFET (including parasitic gate, drain, and source metallization up to the device reference planes) to extract its $3\times 3$ admittance matrix $\mathbf{Y}_{\mathrm{MOS}}(f)$ and noise current correlation matrix $\mathbf{C}_{Y,\mathrm{MOS}}(f)$ across the target band.
-At every layout optimization iteration, the differentiable pixel-circuit solver evaluates three pixelated passive canvases—a 2-port Gate input network ($\mathbf{Y}_G$), a 2-port Drain output network ($\mathbf{Y}_D$), and a 1-port Source degeneration network ($\mathbf{Y}_S$)—from continuous pixel density tensors $(\boldsymbol{\rho}_G, \boldsymbol{\rho}_D, \boldsymbol{\rho}_S) \in [0,1]^{H\times W}$.
+At every layout optimization iteration, the differentiable pixel-circuit solver evaluates three pixelated passive canvases---a 2-port Gate input network ($\mathbf{Y}_G$), a 2-port Drain output network ($\mathbf{Y}_D$), and a 1-port Source degeneration network ($\mathbf{Y}_S$)---from continuous pixel density tensors $(\boldsymbol{\rho}_G, \boldsymbol{\rho}_D, \boldsymbol{\rho}_S) \in [0,1]^{H\times W}$.
 Because the passive networks are strictly passive and reciprocal, their thermal noise correlation matrices follow directly from Bosma's theorem:
 \begin{equation}
 \mathbf{C}_{Y,\mathrm{pas}}(f) = 2 k_B T \operatorname{Re}\!\big[\mathbf{Y}_{\mathrm{pas}}(f)\big].

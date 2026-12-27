@@ -1,0 +1,30 @@
+{
+  "latex-workshop.latex.tools": [
+    {
+      "name": "latexmk",
+      "command": "/volumes/research-localdata/mcao53/texlive/bin-wrap/latexmk",
+      "args": [
+        "-pdf",
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-outdir=%OUTDIR%",
+        "-cd",
+        "%DOC%"
+      ],
+      "env": {
+        "PATH": "/volumes/research-localdata/mcao53/texlive/2026/bin/x86_64-linux:%PATH%"
+      }
+    }
+  ],
+  "latex-workshop.latex.recipes": [
+    {
+      "name": "latexmk (paper)",
+      "tools": [
+        "latexmk"
+      ]
+    }
+  ],
+  "latex-workshop.latex.outDir": "%DIR%/.local/build",
+  "latex-workshop.kpsewhich.path": "/volumes/research-localdata/mcao53/texlive/2026/bin/x86_64-linux/kpsewhich",
+  "latex-workshop.synctex.path": "/volumes/research-localdata/mcao53/texlive/2026/bin/x86_64-linux/synctex"
+}

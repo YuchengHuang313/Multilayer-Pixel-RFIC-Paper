@@ -33,7 +33,7 @@
 \includegraphics[width=\textwidth]{fig1_framework}
 \caption{Overview of the four-part modeling and synthesis framework.
 (1)~Part~A maps an arbitrary all-10-layer TSMC 65\,nm pixel layout onto a passive, reciprocal lumped circuit with 138 interpretable parameters initialized from 2-D rectangular Maxwell cross-sections and 3-D retarded Neumann mutual inductance.
-(2)~Part~B applies a zero-head-initialized, 8-way $D_4$-equivariant U-Net that outputs 341 channel-wise multiplicative refinements—one per branch and lumped element—before solving $\mathbf{Y}(\omega)\mathbf{v}=\mathbf{i}$.
+(2)~Part~B applies a zero-head-initialized, 8-way $D_4$-equivariant U-Net that outputs 341 channel-wise multiplicative refinements---one per branch and lumped element---before solving $\mathbf{Y}(\omega)\mathbf{v}=\mathbf{i}$.
 (3)~Part~C cascades differentiable Gate, Drain, and Source pixel canvases around a pre-characterized RF transistor to backpropagate layout gradients directly from amplifier gain, noise figure, matching, and stability.
 (4)~Part~D \todo{placeholder} integrates qualified active-device and passive/matching libraries into a multi-stage dynamic-programming LNA synthesizer.}
 \label{fig:framework}

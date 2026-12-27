@@ -30,11 +30,11 @@ where $x = f / f_0$ with reference frequency $f_0 = \SI{35}{\giga\hertz}$, $\ome
 
 Rather than relying on 1-D infinite-sheet approximations or heuristic initial values, we initialize $(R_{\mathrm{dc},q}, R_{s,q}, L_{\mathrm{prox},q}, x_{p,q})$ directly from the foundry process file by solving the exact 2-D internal current-crowding integral equation on a discretized rectangular bar cross-section ($w \times t_q$, resistivity $\rho_q$, length $p$) across $2$--$70\,\mathrm{GHz}$ and fitting $\operatorname{Re}[Z_{\mathrm{2D}}(f)] - R_{\mathrm{dc},q}$ to the positive-real skin and Foster $RL$ basis of \eqref{eq:z_int}.
 The same 2-D rectangular cross-section model initializes vertical via arrays (RV and VIA8--VIA1) from foundry cut size, pitch, and via resistivity, while bare diagonal contacts where two diagonally adjacent metal pixels meet without shared orthogonal neighbors are modeled by dedicated diagonal corner branches ($c_1$, $c_2$) with $(R_{\mathrm{dc,cor}}, R_{s,\mathrm{cor}}, L_{\mathrm{cor}})$.
-As shown in Fig.~\ref{fig:circuit}(c), this exact 2-D initialization closely predicts the dramatic skin-effect scaling across metal thickness—from thick M9/M10 down to thin M1—before a single optimization step.
+As shown in Fig.~\ref{fig:circuit}(c), this exact 2-D initialization closely predicts the dramatic skin-effect scaling across metal thickness---from thick M9/M10 down to thin M1---before a single optimization step.
 
 \subsubsection{3-Axis Retarded Neumann Mutual Inductance}
 Without an unbroken ground plane directly beneath every signal line, magnetic flux couples over the entire 3-D volume.
-We partition all inductive branches into three mutually orthogonal axis groups—horizontal $x$-filaments, horizontal $y$-filaments, and vertical $z$-vias—because perpendicular filament pairs have zero Neumann mutual inductance.
+We partition all inductive branches into three mutually orthogonal axis groups---horizontal $x$-filaments, horizontal $y$-filaments, and vertical $z$-vias---because perpendicular filament pairs have zero Neumann mutual inductance.
 Within each axis $\alpha \in \{x,y,z\}$, the pairwise partial inductance matrix $\mathbf{M}_\alpha$ between rectangular filaments is precomputed analytically from exact 3-D Neumann formulas \cite{ruehli1974peec,kamon1994fasthenry}.
 To capture wave propagation delay across electrically larger layouts at mmWave frequencies without sacrificing passivity, we include a phase-retarded mutual coupling kernel driven by the effective oxide permittivity $\varepsilon_{\mathrm{eff}}$:
 \begin{equation}
