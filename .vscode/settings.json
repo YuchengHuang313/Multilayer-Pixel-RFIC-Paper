@@ -25,6 +25,17 @@
     }
   ],
   "latex-workshop.latex.outDir": "%DIR%/.local/build",
+  "latex-workshop.latex.watch.files.ignore": [
+    "**/*.aux",
+    "**/*.bbl",
+    "**/*.blg",
+    "**/*.fdb_latexmk",
+    "**/*.fls",
+    "**/*.log",
+    "**/*.out",
+    "**/*.synctex.gz",
+    "**/.local/**"
+  ],
   "latex-workshop.kpsewhich.path": "/volumes/research-localdata/mcao53/texlive/2026/bin/x86_64-linux/kpsewhich",
   "latex-workshop.synctex.path": "/volumes/research-localdata/mcao53/texlive/2026/bin/x86_64-linux/synctex"
 }
