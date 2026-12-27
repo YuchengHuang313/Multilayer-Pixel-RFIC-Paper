@@ -1,0 +1,13 @@
+\subsection{Part D: Active and Passive Library-Driven Automated LNA Assembly}
+\label{sec:part_d}
+
+\todo{This subsection outlines the system-level assembly architecture currently under development and will be populated with full quantitative multi-stage LNA benchmarks in the next revision.}
+
+While Part~C optimizes the custom passive layout around a single given transistor, practical millimeter-wave receivers require selecting transistor topologies, device widths, finger counts, DC bias currents, and inter-stage matching architectures across multiple cascaded stages to meet simultaneous gain, noise figure, linearity, stability, and power budgets.
+Part~D bridges device-level optimization and system-level synthesis through a library-driven automated LNA assembly framework consisting of three modular components (Fig.~\ref{fig:framework}(4)):
+\begin{enumerate}
+\item \textbf{Qualified Active Device Library:} A pre-characterized database of foundry RF NMOS/PMOS and cascode building blocks swept across finger width, multiplicity, and DC bias current, storing broadband small-signal $\mathbf{Y}(f)$, noise correlation $\mathbf{C}_Y(f)$, bias power $P_{\mathrm{dc}}$, and large-signal linearity metrics.
+\item \textbf{Passive and Matching-Network Cell Library:} A hybrid catalog combining standard PDK passives (transformers, inductors, and capacitors) with compact custom pixelated matching networks synthesized rapidly via Parts~A--C.
+\item \textbf{Multi-Stage Dynamic-Programming (DP) Assembly:} A hierarchical synthesis engine that searches valid stage cascades and inter-stage conjugate/noise matching combinations across the active and passive libraries, pruning dominated candidates along the Gain--NF--Power Pareto frontier before invoking final gradient-based Part~C pixel refinement and full-wave EMX+Spectre sign-off.
+\end{enumerate}
+\todo{Add formal DP state-space formulation, impedance-grid discretization, and Pareto pruning complexity analysis once the multi-stage 28--39\,GHz LNA synthesis experiments complete.}

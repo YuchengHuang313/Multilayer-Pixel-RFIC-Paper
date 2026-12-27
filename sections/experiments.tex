@@ -1,0 +1,82 @@
+\section{Experiments and Results}
+\label{sec:experiments}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig3_emx_sparam}
+\caption{Broadband $1$--$70\,\mathrm{GHz}$ $S$-parameter comparison on four unseen multi-layer test structures spanning 2-port and 4-port topologies and distinct vertical stacks.
+Top row: $20\times 20$ multi-layer pixel layouts with metal layers color-coded, via sites marked as black squares, and port terminals labeled.
+Middle row: $|S_{21}|$ and $|S_{11}|$ magnitude (dB) comparing full-wave 3-D EMX (solid black), Part~A Fitted 138P (dashed), and Part~A+B Locked \texttt{v29} 341-ch (markers every 5\,GHz).
+Bottom row: unwrapped transmission phase $\angle S_{21}$ (degrees).
+Part~A captures the global broadband resonance and coupling behavior with 138 parameters alone, and Part~B closes the remaining local discrepancy to sub-percent magnitude and $\le\SI{1.5}{\degree}$ phase error across all four structures.}
+\label{fig:emx_sparam}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig4_test1000_bench}
+\caption{Aggregate Frozen Test~1,000 performance ($1$--$70\,\mathrm{GHz}$, 100 unseen layouts per family).
+(a)~Per-family median magnitude error $|\Delta|S||$ (\%) and (b)~per-family median phase error $|\Delta\angle S|$ (degrees) comparing Part~A Init (2-D Maxwell), Part~A Fitted (138P), and Part~A+B Locked \texttt{v29} (341-ch 1:1).
+(c)~Broadband magnitude error and (d)~phase error versus frequency from 1 to 70\,GHz comparing Part~A Init, Part~A Fitted, Part~A+B Locked \texttt{v28} (79-ch), and Part~A+B Locked \texttt{v29} (341-ch).}
+\label{fig:test1000}
+\end{figure*}
+
+We evaluate the proposed framework primarily on our flagship all-10-layer passive modeling benchmark against full-wave 3-D EMX, followed by a preliminary active-passive co-optimization proof-of-concept for Part~C and a placeholder for Part~D.
+
+\subsection{All-10-Layer CMOS Dataset and Evaluation Protocol}
+\label{sec:exp_dataset}
+
+All full-wave reference data are generated with Cadence EMX in a commercial TSMC 65\,nm 10-metal CMOS stack (M10--M1 plus 9 via levels over a lossy silicon substrate) on a $20\times 20$ pixel grid ($p=\SI{10.0}{\micro\meter}$, $w=\SI{12.5}{\micro\meter}$) across 70 linearly spaced frequencies from 1 to 70\,GHz (1\,GHz step).
+To test true generalization across both planar geometry and vertical metal assignment, the dataset spans 10 diverse passive circuit families: meander lines, spiral inductors, coupled transformers, $LC$ ladders, split-ring resonators, random multi-layer routing, random perforated ground planes, same-layer parallel coupled lines, ground-cleared transformers, and 3-D multi-layer stacks.
+Each family is further distributed across 5 distinct vertical layer-stack configurations: single signal layer over ground, top thick dual-layer (M10+M9), mid/lower-tier routing (M9--M1), skip-layer vertical coupling (e.g., M9/M5/M1), and full 7--10 layer active stacks.
+
+The complete benchmark comprises 3,000 training layouts, 250 validation layouts, and a strictly frozen 1,000-layout test set (100 unseen structures per circuit family across all 5 vertical stacks).
+Accuracy is reported uniformly against 3-D EMX across all active port pairs and all 70 frequencies using:
+(i)~complex scattering error $|\Delta S| = \mathrm{mean}_{f,i,j}|S^{\mathrm{model}}_{ij}(f) - S^{\mathrm{EMX}}_{ij}(f)|$ expressed in percent ($1\,\% = 0.01$);
+(ii)~magnitude error $|\Delta |S||$ in percent and dB;
+(iii)~complex phase error $|\Delta \angle S|$ in degrees (evaluated over entries with $|S^{\mathrm{EMX}}| > 0.05$); and
+(iv)~low-frequency ($1$--$30\,\mathrm{GHz}$) relative impedance errors on $\operatorname{Im}(Z)$ and $\operatorname{Re}(Z)$.
+
+\subsection{Flagship Benchmark: 3-D EMX vs.\ Part~A vs.\ Part~A+B}
+\label{sec:exp_bench}
+
+Table~\ref{tab:test1000} summarizes the progression from analytical 2-D Maxwell initialization through fitted Part~A to locked Part~A+B (\texttt{v28} and \texttt{v29}) on Frozen Test~1,000.
+Starting from zero-step analytical initialization alone, the 138-parameter physical circuit already achieves 8.95\,\% median complex $|\Delta S|$ (4.37\,\% magnitude, \SI{10.14}{\degree} phase) with strict passivity across all 1,000 unseen layouts.
+Fitting only the 138 shared physical scalars—with zero neural weights—cuts median complex $|\Delta S|$ by $3.4\times$ to 2.66\,\% (1.37\,\% magnitude, \SI{3.06}{\degree} phase) and lowers $1$--$30\,\mathrm{GHz}$ inductive reactance error $\operatorname{Im}(Z)$ to 4.60\,\%.
+Enabling the zero-head-initialized $D_4$-equivariant CNN in Part~B drives another $2.9\times$ reduction: locked \texttt{v29} reaches 0.926\,\% median complex $|\Delta S|$ (1.370\,\% mean, 2.95\,\% 90th percentile), 0.461\,\% median magnitude error (0.207\,dB), \SI{1.13}{\degree} median phase error, and 1.17\,\% median $\operatorname{Im}(Z)$ error, placing 53.4\,\% of all unseen 10-layer test structures strictly below 1\,\% broadband complex error.
+
+Fig.~\ref{fig:emx_sparam} illustrates qualitative broadband agreement across four unseen test layouts covering both 2-port and 4-port topologies and distinct metal combinations:
+a 10-layer spiral inductor (M10--M1, Part~A 1.07\,\% / \SI{2.4}{\degree} $\rightarrow$ \texttt{v29} 0.64\,\% / \SI{1.5}{\degree}),
+a 4-port coupled transformer (M9/M8/M4, Part~A 7.11\,\% / \SI{2.7}{\degree} $\rightarrow$ \texttt{v29} 0.67\,\% / \SI{0.9}{\degree}),
+a ground-cleared transformer with an open silicon window beneath the windings (M9/M5/M1, Part~A 1.76\,\% / \SI{2.8}{\degree} $\rightarrow$ \texttt{v29} 0.32\,\% / \SI{0.7}{\degree}),
+and a 3-D multi-layer skip-tier stack (M9/M5/M1, Part~A 1.54\,\% / \SI{1.7}{\degree} $\rightarrow$ \texttt{v29} 0.49\,\% / \SI{0.5}{\degree}).
+In every case, Part~A+B tracks both resonant notches in $|S_{21}|$ and $|S_{11}|$ and the full unwrapped transmission phase tightly across the entire 1--70\,GHz band.
+
+Fig.~\ref{fig:test1000}(a) and~(b) break down Frozen Test~1,000 accuracy across all 10 passive families.
+Part~A+B (\texttt{v29}) achieves sub-1\,\% median magnitude error on every single family—ranging from 0.29\,\% on same-layer parallel lines and 0.32\,\% on ground-cleared transformers to 0.81\,\% on high-$Q$ split-ring resonators and 0.93\,\% on dense multi-layer spirals—and stays below \SI{1.84}{\degree} median phase error across all ten families.
+Across vertical stack complexity, \texttt{v29} reaches 0.50\,\% complex $|\Delta S|$ on single signal layers over ground, 0.68\,\% on skip-layer vertical stacks, 0.76\,\% on thick top dual-layer structures, 1.29\,\% on mid/lower tiers, and 1.90\,\% on dense 7--10 layer stacks.
+Fig.~\ref{fig:test1000}(c) and~(d) plot error versus frequency: median complex $|\Delta S|$ of \texttt{v29} stays at 0.42\,\% across 1--30\,GHz, 0.95\,\% across 31--50\,GHz, and 1.43\,\% across 51--70\,GHz, confirming smooth broadband fidelity up to 70\,GHz.
+
+Comparing locked \texttt{v28} (79-ch node-tied) against locked \texttt{v29} (341-ch 1:1 per-element) in Table~\ref{tab:test1000} and Fig.~\ref{fig:test1000}(c)--(d) reveals a clean architectural trade-off:
+decoupling every directional branch, diagonal corner, via, and capacitive sub-term yields consistent improvements across every split and tail metric (Test~1,000 median $|\Delta S|$ $0.974\,\% \rightarrow 0.926\,\%$, mean $1.468\,\% \rightarrow 1.370\,\%$, P90 $3.32\,\% \rightarrow 2.95\,\%$, and $1$--$30\,\mathrm{GHz}$ $\operatorname{Re}(Z)$ $7.75\,\% \rightarrow 6.99\,\%$) for only $+3.5\,\%$ more CNN parameters (483k vs.\ 500k) and virtually identical GPU runtime.
+Specifically, evaluating all 70 frequencies on a single GPU requires 125\,ms in \texttt{complex64} (223\,ms average in \texttt{complex128} unbatched across Test~1,000, and $\sim$56\,ms amortized in batched mode) versus 5--15 minutes per layout in 3-D EMX—an acceleration exceeding $1{,}000\times$.
+Both locked engines pass strict physical and differentiability audits: $\sigma_{\max}(\mathbf{S}) = 1.000000$, reciprocity $\max|\mathbf{S}-\mathbf{S}^\top| \le 3\times 10^{-10}$, 8-way $D_4$ symmetry error $1.37\times 10^{-11}$, and exact reverse-mode gradient parity against central finite differences across all 19 continuous metal and via masks ($\max\text{ rel.\ err.} = 4.68\times 10^{-6}$).
+
+\subsection{Preliminary Part~C Active-Passive Synthesis and Part~D Outlook}
+\label{sec:exp_partc}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.96\columnwidth]{fig5_partc_gds_lna}
+\caption{Preliminary Part~C gradient-based Gate, Drain, and Source ($G/D/S$) layout synthesis around a fixed TSMC 65\,nm \texttt{nmos\_rf} transistor ($16\times 4\,\si{\micro\meter}/60\,\mathrm{nm}$, $V_{\mathrm{GS}}=0.57\,\mathrm{V}$, $V_{\mathrm{DS}}=1.0\,\mathrm{V}$) targeting 30\,GHz.
+(a)~Synthesized binary $30\times 30$ Gate, Drain, and Source metal layouts after 52 ALM+STE gradient steps.
+(b)~Broadband transducer gain $G_T$ (dB) and (c)~noise figure NF (dB) comparing Step-0 random initialization, Surrogate+Spectre prediction, and post-layout full-wave 3-D EMX+Spectre verification.}
+\label{fig:partc}
+\end{figure}
+
+To validate end-to-end gradient backpropagation from active amplifier metrics into physical metal pixels (Part~C), we test a fixed TSMC 65\,nm common-source RF NMOS transistor ($16\times 4\,\si{\micro\meter} / 60\,\mathrm{nm}$, $V_{\mathrm{GS}} = \SI{0.57}{\volt}$, $V_{\mathrm{DS}} = \SI{1.0}{\volt}$, $I_D = \SI{14.9}{\milli\ampere}$, $f_T = \SI{250.5}{\giga\hertz}$) embedded between three $30\times 30$ pixel canvases targeting 30\,GHz operation.
+The bare transistor alone exhibits $G_T = \SI{9.09}{\decibel}$ and $\mathrm{NF} = \SI{2.36}{\decibel}$ but is poorly matched ($S_{11} = \SI{-3.34}{\decibel}$, $S_{22} = \SI{-7.03}{\decibel}$) and potentially unstable ($\mu = 0.679 < 1$).
+Starting from a random pixel initialization whose post-layout EMX+Spectre performance collapses to $G_T = \SI{-25.65}{\decibel}$ and $\mathrm{NF} = \SI{16.75}{\decibel}$, 52 iterations of safeguarded ALM+STE gradient descent directly synthesize the binary Gate, Drain, and Source layouts shown in Fig.~\ref{fig:partc}(a) without any hand-designed inductor or stub templates.
+
+As shown in Fig.~\ref{fig:partc}(b) and~(c), post-layout full-wave 3-D EMX+Spectre verification confirms $G_T = \SI{6.94}{\decibel}$ (surrogate prediction: \SI{6.86}{\decibel}, $\Delta = \SI{0.08}{\decibel}$), $\mathrm{NF} = \SI{2.88}{\decibel}$ (surrogate: \SI{2.89}{\decibel}, $\Delta = \SI{0.02}{\decibel}$), improved output match $S_{22} = \SI{-10.55}{\decibel}$ ($S_{11} = \SI{-4.61}{\decibel}$), and unconditional stability ($\mu = 1.17 > 1$).
+\todo{Integrate the locked all-10-layer \texttt{v29} surrogate into Part~C to enable multi-layer 3-D Gate/Drain/Source synthesis, and add full Part~D multi-stage LNA library-assembly benchmarks (Gain, NF, $\mathrm{IIP}_3$, $P_{\mathrm{dc}}$, and post-layout EMX+Spectre comparison against manual mmWave LNA baselines).}

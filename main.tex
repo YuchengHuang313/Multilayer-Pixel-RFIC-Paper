@@ -1,0 +1,80 @@
+\documentclass[journal]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{pifont}
+\usepackage{graphicx}
+\usepackage{stfloats}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{siunitx}
+\usepackage[table]{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\graphicspath{{output/figures/}}
+\raggedbottom
+
+\definecolor{ours}{HTML}{0047BB}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\good}{\textcolor{ours}{\ding{51}}}
+\newcommand{\yes}{\textcolor{black!45}{\ding{51}}}
+\newcommand{\no}{\textcolor{black!45}{\ding{55}}}
+
+\begin{document}
+
+\title{All-Layer Differentiable Pixel-Circuit Modeling and End-to-End Layout Synthesis for Millimeter-Wave CMOS RFICs}
+\author{\todo{Author List and Affiliations}}
+\maketitle
+
+\input{sections/abstract}
+
+\begin{figure*}[!b]
+\centering
+\includegraphics[width=\textwidth]{fig1_framework}
+\caption{Overview of the four-part modeling and synthesis framework.
+(1)~Part~A maps an arbitrary all-10-layer TSMC 65\,nm pixel layout onto a passive, reciprocal lumped circuit with 138 interpretable parameters initialized from 2-D rectangular Maxwell cross-sections and 3-D retarded Neumann mutual inductance.
+(2)~Part~B applies a zero-head-initialized, 8-way $D_4$-equivariant U-Net that outputs 341 channel-wise multiplicative refinements—one per branch and lumped element—before solving $\mathbf{Y}(\omega)\mathbf{v}=\mathbf{i}$.
+(3)~Part~C cascades differentiable Gate, Drain, and Source pixel canvases around a pre-characterized RF transistor to backpropagate layout gradients directly from amplifier gain, noise figure, matching, and stability.
+(4)~Part~D \todo{placeholder} integrates qualified active-device and passive/matching libraries into a multi-stage dynamic-programming LNA synthesizer.}
+\label{fig:framework}
+\end{figure*}
+
+% Keep reference numbers in reading order when Table I floats ahead of Section II
+\nocite{cao2026pics,karahan2024nc,karahan2023jssc,liu2022mwcl,bi2025ims,hu2026rftt,he2026foundarf,sun2026pngf,chenna2026mwtl,huang2027eucap,rao2025mapes,chenna2026tmtt,chenna2026rfic}
+
+\begin{table*}[!t]
+\centering
+\caption{Comparison of RF Passive Surrogates and Layout-Level RFIC Synthesis Frameworks}
+\label{tab:related}
+\footnotesize\renewcommand{\arraystretch}{1.26}\setlength{\tabcolsep}{2.9pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}m{0.145\textwidth}>{\raggedright\arraybackslash}m{0.205\textwidth}>{\raggedright\arraybackslash}m{0.130\textwidth}>{\raggedright\arraybackslash}m{0.095\textwidth}>{\raggedright\arraybackslash}m{0.085\textwidth}cccc@{}}
+\toprule
+Method & Core mechanism & Stack \& scope & EM runs & Accuracy & \begin{tabular}[b]{@{}c@{}}Passive,\\reciprocal\end{tabular} & \begin{tabular}[b]{@{}c@{}}All-layer\\3-D stack\end{tabular} & \begin{tabular}[b]{@{}c@{}}Arbitrary\\ports\end{tabular} & \begin{tabular}[b]{@{}c@{}}Active\\co-design\end{tabular} \\
+\midrule
+Image-to-$S$ CNNs \cite{karahan2024nc,karahan2023jssc,liu2022mwcl,bi2025ims,hu2026rftt} & Deep network maps layout image directly to $S$-matrix & Fixed grid, 1--2 metal layers & 15k--180k per grid & plots only & \no & \no & \no & \yes \\
+FoundaRF \cite{he2026foundarf} & Pretrained image backbone fine-tuned per passive family & 4 canonical passive families & 4k--30k; 1--5\,\% few-shot & 0.2--4.1\,\%; 4.6\,\% FS & \no & \no & \no & \no \\
+PNGF + surrogate \cite{sun2026pngf,chenna2026mwtl,huang2027eucap} & Precomputed Green's-function solver labels neural surrogate & Fixed grid, 1--2 layers & 200k PNGF + 5k EMX & $R^2$ 0.977 & \no & \no & \no & \no \\
+MAPES \cite{rao2025mapes} & Analytical multiport reduction of a one-time full-wave grid & Fixed grid, measured/EM port set & 1.6k--3.1k port runs & 1.6--2.8\,\% & \yes & \no & \no & \no \\
+PiCS \cite{cao2026pics} & Single-layer local pixel circuit (20 base params) + $7\times 7$ CNN & Single top metal over solid ground & 300--500 & 0.48\,\% & \yes & \no & \good & \no \\
+\rowcolor{ours!10}\textbf{This work (v29)} & \textbf{All-10-layer 3-D pixel circuit (138P) + 341-ch 1:1 $D_4$-CNN} & \textbf{All 10 BEOL layers + 9 vias + Si} & \textbf{3,000 (10 types, 5 stacks)} & \textbf{0.93\,\% med.\ ($|\Delta S|$)} & \good & \good & \good & \good \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{\textwidth}{\scriptsize\raggedright Accuracy reports each method's headline complex $S$-parameter error ($1\,\% = 0.01$) across its own structures and bandwidth; our Test~1,000 benchmark spans 1--70\,GHz over 10 circuit families and 5 multi-layer stack regimes, achieving 0.93\,\% median $|\Delta S|$ (0.46\,\% magnitude, \SI{1.13}{\degree} phase). Active co-design denotes direct transistor--layout synthesis.}
+\end{table*}
+
+\input{sections/introduction}
+\input{sections/related}
+\input{sections/method_overview}
+\input{sections/method_part_a}
+\input{sections/method_part_b}
+\input{sections/method_part_c}
+\input{sections/method_part_d}
+\input{sections/experiments}
+\input{sections/conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

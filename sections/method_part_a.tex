@@ -1,0 +1,71 @@
+\subsection{Part A: All-10-Layer 3-D Physical Pixel Circuit}
+\label{sec:part_a}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig2_circuit_10l}
+\caption{Physical structure of the all-10-layer TSMC 65\,nm pixel circuit (Part~A) and its per-element correction interface (Part~B).
+(a)~Cross-section of the 10-metal BEOL stack (M10--M1), 13 horizontal filament planes (dual top/bottom filaments on thick M10, M9, and M8; single filaments on thin M7--M1), 9 vertical via levels, and the precomputed zero-parameter 3-D lossy silicon substrate.
+(b)~Per-branch equivalent circuit combining 2-D skin resistance, a strictly passive series Foster $RL$ proximity tank, 3-axis retarded Neumann self and mutual inductance, and 1-ring lateral and vertical oxide capacitances, together with the 341-channel 1:1 correction partition of locked \texttt{v29}.
+(c)~High-frequency skin-to-DC resistance ratio $R_s/R_{\mathrm{dc}}$ across metal layers from exact 2-D finite-width rectangular Maxwell initialization versus fitted Part~A values.}
+\label{fig:circuit}
+\end{figure*}
+
+A general $K$-layer on-chip layout on an $H\times W$ grid of square pixels (pitch $p$, pixel width $w$) is represented by $K$ continuous metal masks $m_k \in [0,1]^{H\times W}$ ($k \in \{1,\dots,K\}$) and $K-1$ inter-layer via masks $v_k \in [0,1]^{H\times W}$.
+For the commercial TSMC 65\,nm CMOS process studied here, $K=10$ spans M10 through M1 with $9$ vertical via levels (RV and VIA8--VIA1), pitch $p=\SI{10.0}{\micro\meter}$, and pixel width $w=\SI{12.5}{\micro\meter}$ (yielding a \SI{2.5}{\micro\meter} overlap between adjacent metal pixels and a finite coplanar gap between diagonal or separated pixels).
+At $f_{\max} = \SI{70}{\giga\hertz}$ in $\mathrm{SiO}_2$ ($\varepsilon_r \approx 4.1$), the guided wavelength is $\lambda_g \approx \SI{2.1}{\milli\meter}$, so each pixel is roughly $\lambda_g / 170$ and admits a lumped nodal representation with one electrical node per pixel per metal layer (Fig.~\ref{fig:circuit}(a)).
+
+\subsubsection{Multi-Filament Subdivision and 2-D Rectangular Maxwell Initialization}
+In thick upper metals (M10: \SI{2.80}{\micro\meter}, M9: \SI{3.40}{\micro\meter}, M8: \SI{0.90}{\micro\meter}), vertical current redistribution at mmWave frequencies causes the return path and upper surface to carry unequal currents.
+We therefore subdivide M10, M9, and M8 into two vertically stacked horizontal filament planes (top and bottom) while representing thin lower metals (M7--M1, \SI{0.18}{}--\SI{0.22}{\micro\meter}) with a single filament plane each, producing $N_{\mathrm{fil}} = 13$ horizontal filament planes across $K=10$ layers.
+Adjacent metal pixels on filament plane $q$ are linked along horizontal ($h$) and vertical ($v$) edges by a frequency-dependent branch impedance that combines DC resistance, 2-D skin impedance, and a strictly passive series Foster $RL$ proximity tank (Fig.~\ref{fig:circuit}(b)):
+\begin{equation}
+\begin{aligned}
+Z_{\mathrm{int},q}(f) &= R_{\mathrm{dc},q} + R_{s,q}(1+j)\sqrt{x} \\
+&\quad + \frac{j\omega L_{\mathrm{prox},q}\, R_{\mathrm{prox},q}}{R_{\mathrm{prox},q} + j\omega L_{\mathrm{prox},q}},
+\end{aligned}
+\label{eq:z_int}
+\end{equation}
+where $x = f / f_0$ with reference frequency $f_0 = \SI{35}{\giga\hertz}$, $\omega = 2\pi f$, and $R_{\mathrm{prox},q} = 2\pi f_0 x_{p,q} L_{\mathrm{prox},q}$ ensures that every term has a non-negative real part at all frequencies ($\operatorname{Re}[Z_{\mathrm{int},q}(f)] > 0$).
+
+Rather than relying on 1-D infinite-sheet approximations or heuristic initial values, we initialize $(R_{\mathrm{dc},q}, R_{s,q}, L_{\mathrm{prox},q}, x_{p,q})$ directly from the foundry process file by solving the exact 2-D internal current-crowding integral equation on a discretized rectangular bar cross-section ($w \times t_q$, resistivity $\rho_q$, length $p$) across $2$--$70\,\mathrm{GHz}$ and fitting $\operatorname{Re}[Z_{\mathrm{2D}}(f)] - R_{\mathrm{dc},q}$ to the positive-real skin and Foster $RL$ basis of \eqref{eq:z_int}.
+The same 2-D rectangular cross-section model initializes vertical via arrays (RV and VIA8--VIA1) from foundry cut size, pitch, and via resistivity, while bare diagonal contacts where two diagonally adjacent metal pixels meet without shared orthogonal neighbors are modeled by dedicated diagonal corner branches ($c_1$, $c_2$) with $(R_{\mathrm{dc,cor}}, R_{s,\mathrm{cor}}, L_{\mathrm{cor}})$.
+As shown in Fig.~\ref{fig:circuit}(c), this exact 2-D initialization closely predicts the dramatic skin-effect scaling across metal thickness—from thick M9/M10 down to thin M1—before a single optimization step.
+
+\subsubsection{3-Axis Retarded Neumann Mutual Inductance}
+Without an unbroken ground plane directly beneath every signal line, magnetic flux couples over the entire 3-D volume.
+We partition all inductive branches into three mutually orthogonal axis groups—horizontal $x$-filaments, horizontal $y$-filaments, and vertical $z$-vias—because perpendicular filament pairs have zero Neumann mutual inductance.
+Within each axis $\alpha \in \{x,y,z\}$, the pairwise partial inductance matrix $\mathbf{M}_\alpha$ between rectangular filaments is precomputed analytically from exact 3-D Neumann formulas \cite{ruehli1974peec,kamon1994fasthenry}.
+To capture wave propagation delay across electrically larger layouts at mmWave frequencies without sacrificing passivity, we include a phase-retarded mutual coupling kernel driven by the effective oxide permittivity $\varepsilon_{\mathrm{eff}}$:
+\begin{equation}
+\begin{aligned}
+\mathbf{Z}_{L,\alpha}(\omega) &= \operatorname{diag}\!\big(\mathbf{Z}_{\mathrm{int},\alpha}(\omega)\big) \\
+&\quad + j\omega\, \mathbf{S}_{L,\alpha}^{1/2}\, \big(\mathbf{M}_\alpha \odot e^{-j\beta(\omega)\mathbf{D}_\alpha}\big)\, \mathbf{S}_{L,\alpha}^{1/2},
+\end{aligned}
+\label{eq:z_ind}
+\end{equation}
+where $\beta(\omega) = \omega \sqrt{\varepsilon_{\mathrm{eff}}}/c_0$, $\mathbf{D}_\alpha$ is the center-to-center filament distance matrix, and $\mathbf{S}_{L,\alpha}$ is a positive diagonal matrix of learned inductance scale factors $s_L$.
+Inverting $\mathbf{Z}_{L,\alpha}(\omega)$ over only the active edges of a layout (and weighting continuous masks smoothly for differentiability) yields the inductive branch admittance $\mathbf{Y}_L(\omega) = \sum_\alpha \mathbf{B}_\alpha \mathbf{Z}_{L,\alpha}^{-1}(\omega) \mathbf{B}_\alpha^\top$, where $\mathbf{B}_\alpha$ is the node-edge incidence matrix.
+
+\subsubsection{Strictly 1-Ring Local Capacitance and 0-Parameter 3-D Silicon Substrate}
+In contrast to long-range magnetic coupling, electric field lines in a dense multi-layer BEOL stack terminate primarily on nearest lateral and adjacent-layer neighbors.
+On each layer $k$, adjacent pixel edges $(i,j)$ contribute a coplanar lateral capacitance that smoothly interpolates between metal-gap ($C_{\mathrm{gm},k}$) and empty-oxide ($C_{\mathrm{ge},k}$) states.
+Across each adjacent layer interface $(k, k+1)$, vertically aligned pixel pairs $(m_u, m_d)$ contribute four smooth area-plus-fringing terms depending on local metal occupancy and the number of open perimeter sides $n_{\mathrm{open}}$: metal-to-metal overlap minus via cut ($C_{\mathrm{mm}}$), metal-over-empty ($C_{\mathrm{me}}$), empty-over-metal ($C_{\mathrm{em}}$), and empty-oxide ($C_{\mathrm{ee}}$).
+At the bottom metal layer (M1), three analogous oxide shunt terms ($C_{\mathrm{bot,area}}$, $C_{\mathrm{bot,fringe}}$, $C_{\mathrm{bot,ee}}$) couple every pixel column to the silicon surface at $z=0$.
+
+Below $z=0$, the doped silicon substrate is a continuous 3-D lossy dielectric-conductor medium ($\sigma_{\mathrm{Si}}$, $\varepsilon_{\mathrm{Si}}$) containing no active vias.
+We discretize this 3-D silicon volume below M1 into a fixed lateral and vertical $G_{\mathrm{Si}} \parallel C_{\mathrm{Si}}$ network directly from foundry substrate parameters and eliminate all internal substrate nodes exactly via Schur complement condensation \cite{niknejad1998jssc}.
+Because the condensed surface admittance matrix $\mathbf{Y}_{\mathrm{Si}}(\omega)$ depends only on the fixed grid and process stack, it is precomputed once with zero trainable parameters and added directly to the M1 oxide boundary.
+
+\subsubsection{Compact 138-Parameter Sharing and Structural Guarantees}
+Grouping foundry-identical thin copper layers (M6--M2) and thin copper via levels (VIA6--VIA2) yields 6 lateral metal classes, 9 horizontal filament classes, and 5 vertical interface/via classes.
+The complete all-10-layer physical model contains exactly 138 strictly positive, log-parameterized physical scalars:
+45 horizontal filament parameters ($9 \times \{R_{\mathrm{dc}}, R_s, s_L, L_{\mathrm{prox}}, x_p\}$),
+18 bare-corner parameters ($6 \times \{L_{\mathrm{cor}}, R_{\mathrm{dc,cor}}, R_{s,\mathrm{cor}}\}$),
+12 coplanar lateral capacitance parameters ($6 \times \{C_{\mathrm{gm}}, C_{\mathrm{ge}}\}$),
+25 vertical via parameters ($5 \times \{R_{\mathrm{dc}}, R_s, s_L, L_{\mathrm{prox}}, x_p\}$),
+35 inter-layer vertical capacitance sub-terms ($5 \times 7$),
+3 bottom-oxide sub-terms,
+and 0 substrate parameters.
+Assembling the total nodal admittance $\mathbf{Y}(\omega) = \mathbf{Y}_L(\omega) + j\omega \mathbf{C}_{\mathrm{BEOL}} + \mathbf{Y}_{\mathrm{sub}}(\omega)$ and solving $\mathbf{Y}(\omega)\mathbf{v} = \mathbf{i}$ at any user-specified differential or single-ended port nodes directly produces the multi-port impedance $\mathbf{Z}_p(\omega)$ and scattering matrix $\mathbf{S}(\omega) = (\mathbf{Z}_p - Z_0\mathbf{I})(\mathbf{Z}_p + Z_0\mathbf{I})^{-1}$.
+Because $\mathbf{Y}(\omega)$ is symmetric with a positive-semidefinite Hermitian part, reciprocity ($\mathbf{S} = \mathbf{S}^\top$) and strict passivity ($\sigma_{\max}(\mathbf{S}) \le 1$) hold by construction across every layout and frequency.

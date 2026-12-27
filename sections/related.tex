@@ -1,0 +1,26 @@
+\section{Related Work}
+\label{sec:related}
+
+Prior efforts toward fast on-chip EM modeling and automated RFIC layout synthesis fall into three main threads, summarized against our framework in Table~\ref{tab:related}.
+
+\subsection{Learned and Physics-Assisted Passive EM Surrogates}
+Direct neural surrogates treat a pixelated or parameterized passive layout as a 2-D image and train deep convolutional networks to predict multi-port $S$-parameters directly \cite{karahan2024nc,karahan2023jssc,liu2022mwcl,bi2025ims,hu2026rftt,chu2025ims,chai2025mwtl}.
+While these networks have enabled impressive inverse-designed mmWave power amplifiers and filters, they typically require 15k--180k full-wave simulations for a single fixed pixel grid and port layout, cannot guarantee passivity or reciprocity, and must be retrained when the grid size or port configuration changes \cite{karahan2024nc,bi2025ims}.
+FoundaRF \cite{he2026foundarf} improves transferability through physics-informed pretraining across canonical passive families, yet its decoder still outputs $S$-parameters directly and relies on 4k--30k labeled runs per component family (or 1--5\,\% few-shot fine-tuning at 4.6\,\% error).
+Fast full-wave precomputation methods such as PNGF \cite{sun2026pngf,chenna2026mwtl} and multi-fidelity calibration \cite{huang2027eucap} accelerate training-data generation, whereas analytical multiport reduction frameworks such as MAPES \cite{rao2025mapes} avoid neural networks altogether by reducing a one-time full-wave grid matrix, though they remain bound to one pre-characterized grid and port set.
+
+To eliminate black-box $S$-matrix regression, classic knowledge-based neural models \cite{wang1997kbnn} and space mapping \cite{bandler2004sm} paired coarse circuit models with neural corrections for parameterized components.
+PiCS \cite{cao2026pics} generalized this concept to free-form pixelated layouts by compiling each pixel pattern into a lumped equivalent circuit with 20 shared base parameters and correcting local element values with a $7\times 7$ convolutional network.
+However, PiCS assumes a single top metal layer over an unbroken ground plane, where magnetic flux closes locally and mutual inductance collapses into nearest-neighbor terms.
+Our work removes that restriction by generalizing the pixel-circuit formulation to all ten BEOL metal layers, nine via levels, perforated or cleared ground planes, and the lossy silicon substrate.
+
+\subsection{3-D Partial-Element and Silicon Substrate Modeling}
+Rigorous circuit-based 3-D interconnect extraction originates from partial element equivalent circuit (PEEC) theory \cite{ruehli1974peec}, multipole-accelerated inductance extraction in FastHenry \cite{kamon1994fasthenry}, and silicon spiral/transformer modeling in ASITIC \cite{niknejad1998jssc}.
+These solvers establish the physical foundations for volume-filament current subdivision, Neumann mutual inductance, and lossy silicon substrate coupling, but they are formulated as non-differentiable forward extractors rather than trainable surrogates embedded inside a gradient-based layout optimizer.
+In Part~A, we adopt exact 2-D finite-width rectangular cross-section Maxwell decomposition, dual-filament thick-metal subdivision, retarded 3-axis Neumann partial inductance, and exact 3-D silicon substrate condensation inside an end-to-end differentiable PyTorch nodal solver.
+
+\subsection{Automated RFIC Sizing and Active-Passive Co-Design}
+Automated analog and RF circuit design has progressed from batch Bayesian optimization \cite{lyu2018icml} and deep reinforcement learning \cite{settaluri2020autockt,wang2020gcnrl} for transistor sizing to inverse-designed pixelated matching networks around active cores \cite{karahan2023jssc,chenna2026tmtt,chenna2026rfic}.
+Existing pixelated amplifier flows either rely on derivative-free combinatorial search over discrete pixels \cite{chenna2026tmtt,chenna2026rfic} or optimize black-box neural surrogates trained on fixed single-purpose templates \cite{karahan2023jssc,chu2025ims}.
+By combining an all-layer differentiable passive solver (Parts~A and~B) with exact small-signal and noise-correlation transistor embeddings (Part~C) and a library-driven multi-stage synthesizer (Part~D), our framework targets unified, physics-consistent optimization from individual pixels up to complete multi-stage LNAs.
+\todo{Expand related work with additional recent mmWave LNA synthesis and multi-layer EM co-design citations during final manuscript revision.}

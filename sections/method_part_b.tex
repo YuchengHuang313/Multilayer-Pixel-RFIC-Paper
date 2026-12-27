@@ -1,0 +1,71 @@
+\subsection{Part B: 1:1 Per-Branch, Per-Element \texorpdfstring{$D_4$}{D4}-Equivariant CNN Correction}
+\label{sec:part_b}
+
+While the 138 global parameters of Part~A capture the dominant 3-D physics across all ten metal layers, assigning a single uniform value to every branch of a given layer class neglects local electromagnetic perturbations caused by multi-layer crossings, via arrays, sharp corners, finite conductor edges, and port launches.
+To recover these layout-dependent variations without breaking physical guarantees, Part~B replaces each global base element $\bar{v}_q$ from Part~A with a spatially varying local value:
+\begin{equation}
+\begin{aligned}
+v_{q,(r,c)} &= \bar{v}_q \exp\!\big(\Delta_{q,(r,c)}\big), \\
+\Delta_{q,(r,c)} &= 1.5 \tanh\!\big(0.5\, u_{q,(r,c)}\big),
+\end{aligned}
+\label{eq:mult_corr}
+\end{equation}
+where $u_{q,(r,c)}$ is the raw output of a lightweight convolutional network at pixel $(r,c)$ for element channel $q$.
+Bounding $\Delta_{q,(r,c)} \in (-1.5, 1.5)$ guarantees strictly positive resistances, inductances, and capacitances, thereby preserving passivity ($\sigma_{\max}(\mathbf{S}) \le 1$) and reciprocity ($\mathbf{S}=\mathbf{S}^\top$) for every neural weight update.
+Moreover, initializing the final $1\times 1$ convolutional projection layer to exact zero guarantees $\Delta_{q,(r,c)} \equiv 0$ at training step~0, so Part~B starts identically from the converged physical solution of Part~A rather than from a random perturbation.
+
+\subsubsection{Port-Aware Input and Norm-Free Multi-Scale 2-D U-Net}
+The correction network receives a 39-channel spatial tensor on the $H\times W$ pixel grid consisting of the 10 metal masks, 9 inter-layer via masks, and 20 binary port-location indicators (positive and negative terminals across all 10 metal layers).
+Providing explicit port masks allows the network to capture localized current crowding and launch reactance right around port terminals without modifying the global Part~A circuit topology.
+The backbone is a 5-stage, width-64, normalization-free 2-D residual U-Net (\texttt{D4-UNet64}).
+Omitting batch and layer normalization prevents cross-layout statistics from coupling unrelated structures and ensures smooth, deterministic derivatives $\partial \mathbf{S}/\partial m_k$ with respect to continuous layout masks during downstream inverse design.
+
+\subsubsection{1:1 Per-Branch, Per-Element Directional Output Schema (\texorpdfstring{\texttt{v29}}{v29} vs.\ \texorpdfstring{\texttt{v28}}{v28})}
+A key architectural choice is how neural correction channels map onto lumped circuit elements.
+In our baseline node-tied architecture (locked \texttt{v28}, 79 output channels, 483,279 CNN parameters), each pixel emits a single scalar multiplier per layer that is averaged across endpoints for both horizontal and vertical branches, while diagonal corners receive no learned correction and vias inherit the average of adjacent metal layers.
+In contrast, our locked \texttt{v29} model implements true 1:1 per-branch, per-lumped-element fine-tuning with 341 independent output channels (500,309 CNN parameters, only $+3.5\,\%$ above \texttt{v28}), partitioned directly along the Part~A circuit topology (Fig.~\ref{fig:circuit}(b)):
+\begin{itemize}
+\item \textbf{130 horizontal filament channels:} 13 metal filament planes $\times$ 2 orthogonal edge orientations $\{h, v\}$ $\times$ 5 lumped parameters $\{R_{\mathrm{dc}}, R_s, s_L, L_{\mathrm{prox}}, x_p\}$;
+\item \textbf{60 bare-corner channels:} 10 metal layers $\times$ 2 diagonal orientations $\{c_1, c_2\}$ $\times$ 3 corner parameters $\{L_{\mathrm{cor}}, R_{\mathrm{dc,cor}}, R_{s,\mathrm{cor}}\}$;
+\item \textbf{45 vertical via channels:} 9 via levels $\times$ 5 dedicated via parameters $\{R_{\mathrm{dc}}, R_s, s_L, L_{\mathrm{prox}}, x_p\}$;
+\item \textbf{40 coplanar gap-capacitance channels:} 10 layers $\times$ 2 edge orientations $\{h, v\}$ $\times$ 2 gap terms $\{C_{\mathrm{gm}}, C_{\mathrm{ge}}\}$;
+\item \textbf{66 vertical and bottom oxide capacitance channels:} 9 inter-layer interfaces $\times$ 7 area/fringing/empty sub-terms plus 3 M1-to-silicon oxide shunt sub-terms.
+\end{itemize}
+Every branch and every capacitive sub-term thus retains its own local degree of freedom while still sharing the exact 138-parameter physical baseline of Part~A.
+
+\subsubsection{Exact 8-Way \texorpdfstring{$D_4$}{D4} Equivariance and Two-Stage Training}
+Because physical Maxwell solutions are invariant under the 8-element square dihedral symmetry group $D_4$ (rotations by $0^\circ, 90^\circ, 180^\circ, 270^\circ$ and reflections), we enforce exact group equivariance at the network output.
+For each of the 8 group transformations $g \in D_4$, the 39-channel input is transformed spatially, passed through the shared U-Net weights, inverted spatially, and re-indexed by a directional permutation $\pi_g$ that swaps horizontal and vertical channels ($h \leftrightarrow v$) under transposes and swaps diagonal corner channels ($c_1 \leftrightarrow c_2$) under odd reflections, before averaging over all 8 transforms.
+This guarantees exact $D_4$ symmetry of the predicted $S$-matrix down to numerical precision ($< 10^{-10}$).
+
+Training proceeds in two sequential stages using end-to-end backpropagation through the complex nodal solver $\mathbf{Y}(\omega)\mathbf{v} = \mathbf{i}$ without any per-element ground truth.
+First, the CNN is disabled and the 138 Part~A physical scalars are optimized for 1,600 Adam steps starting from the 2-D Maxwell initialization.
+Second, the zero-initialized CNN is enabled and jointly fine-tuned with the 138 physical scalars for 7,200 steps using a composite complex $S$-parameter, magnitude, and low-frequency $Z$-parameter objective:
+\begin{equation}
+\mathcal{L} = \mathcal{L}_{\mathrm{cplx}}(\mathbf{S}) + \lambda_{\mathrm{mag}} \mathcal{L}_{\mathrm{mag}}(|\mathbf{S}|) + \lambda_{Z} \mathcal{L}_{Z}(\mathbf{Z}_{1\text{--}30\,\mathrm{GHz}}),
+\label{eq:loss}
+\end{equation}
+which jointly aligns broadband complex phase, insertion/return-loss magnitude, and low-frequency inductance and quality factor.
+
+% Placed on Page 5 in source so full-width Table II lands at the top of Page 6 where Section IV begins
+\begin{table*}[!t]
+\centering
+\caption{Frozen Test~1,000 Accuracy ($1$--$70\,\mathrm{GHz}$, 10 Types $\times$ 5 Vertical Stacks) and Physical Verification Against 3-D EMX}
+\label{tab:test1000}
+\footnotesize\renewcommand{\arraystretch}{1.24}\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+Model configuration & Params & \multicolumn{2}{c}{Complex $|\Delta S|$ (\%)} & Mag.\ $|\Delta|S||$ & Phase $|\Delta\angle S|$ & Within & \multicolumn{2}{c}{$1$--$30\,\mathrm{GHz}$ $Z$ (\%)} & Max $\sigma(S)$ \\
+\cmidrule(lr){3-4}\cmidrule(lr){8-9}
+ & (Phys / CNN) & Med. & Mean (P90) & Med.\ (\% / dB) & Med.\ / Mean (\si{\degree}) & 1\,\% & $\operatorname{Im}Z$ & $\operatorname{Re}Z$ & (Passivity) \\
+\midrule
+Part~A Init (2-D Maxwell, 0 steps) & 138 / 0 & 8.950 & 10.990 (20.85) & 4.367 / 1.845 & 10.14 / 13.88 & 0.1\,\% & 27.01 & 39.41 & 1.000000 \\
+Part~A Fitted (1,600 steps) & 138 / 0 & 2.661 & 3.399 (6.76) & 1.365 / 0.592 & 3.06 / 4.09 & 8.8\,\% & 4.60 & 14.12 & 1.000000 \\
+Part~A+B Locked \texttt{v28} (79-ch node) & 138 / 483k & 0.974 & 1.468 (3.32) & 0.488 / 0.208 & 1.24 / 2.01 & 51.0\,\% & 1.21 & 7.75 & 1.000000 \\
+\rowcolor{ours!10}\textbf{Part~A+B Locked \texttt{v29} (341-ch 1:1)} & \textbf{138 / 500k} & \textbf{0.926} & \textbf{1.370 (2.95)} & \textbf{0.461 / 0.207} & \textbf{1.13 / 1.90} & \textbf{53.4\,\%} & \textbf{1.17} & \textbf{6.99} & \textbf{1.000000} \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{\textwidth}{\scriptsize\raggedright All evaluations run in \texttt{complex128} on the identical frozen Test~1,000 set ($1$--$70\,\mathrm{GHz}$). Both locked \texttt{v28} and \texttt{v29} satisfy exact reciprocity ($\max|\mathbf{S}-\mathbf{S}^\top| \le 3\times 10^{-10}$), exact 8-way $D_4$ equivariance ($\max|\Delta\mathbf{S}| = 1.37\times 10^{-11}$ for \texttt{v29}), and verified 19-mask continuous gradient parity against central finite differences ($\max\text{ rel.\ err.} = 4.68\times 10^{-6}$ for \texttt{v29}, $8.71\times 10^{-6}$ for \texttt{v28}).}
+\end{table*}

@@ -1,0 +1,8 @@
+\section{Methodology}
+\label{sec:method}
+
+Our framework decomposes multi-layer mmWave RFIC modeling and synthesis into four coupled parts (Fig.~\ref{fig:framework}).
+Part~A builds a compact, strictly passive, all-10-layer 3-D physical pixel circuit from foundry stack parameters alone.
+Part~B adds a zero-head-initialized, $D_4$-equivariant neural network that applies 1:1 per-branch, per-lumped-element multiplicative corrections before solving the nodal admittance system.
+Part~C embeds a pre-characterized RF transistor between differentiable Gate, Drain, and Source pixel canvases to backpropagate layout gradients directly from amplifier performance metrics.
+Part~D defines a library-driven multi-stage LNA assembly framework that combines qualified active device cells with passive and pixelated matching blocks.
